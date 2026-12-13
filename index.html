@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#173f35"><meta name="description" content="Gemeinsamer Aufgabenplan der Navolta Geschäftsleitung">
-<meta name="navolta-release" content="1">
-<title>Navolta Planer GL</title><link rel="manifest" href="./manifest.webmanifest?v=1"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=1">
-<script src="./config.js?v=1" defer></script><script type="module" src="./app.js?v=1"></script>
+<meta name="navolta-release" content="2">
+<title>Navolta Planer GL</title><link rel="manifest" href="./manifest.webmanifest?v=1"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=2">
+<script src="./config.js?v=1" defer></script><script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
 <header class="top"><div class="brand">
@@ -32,7 +32,7 @@
 <section id="guide" class="guide" hidden aria-label="Anleitung Navolta Planer GL">
   <nav class="guide-index" aria-label="Anleitungsthemen">
     <a href="#anleitung-start">Installation und Anmeldung</a><a href="#anleitung-aufgaben">Aufgaben</a>
-    <a href="#anleitung-bemerkung">Bemerkungen</a><a href="#anleitung-buckets">Buckets und Farben</a><a href="#anleitung-berichte">Gantt und Berichte</a>
+    <a href="#anleitung-bemerkung">Dateien und Bemerkungen</a><a href="#anleitung-buckets">Buckets und Farben</a><a href="#anleitung-berichte">Gantt und Berichte</a>
   </nav>
   <article id="anleitung-start" class="guide-card">
     <div>
@@ -62,7 +62,12 @@
   </article>
   <article id="anleitung-bemerkung" class="guide-card">
     <div>
-      <h2>3. Bemerkungen formatieren</h2>
+      <h2>3. Dateien und Bemerkungen</h2>
+      <p>Wähle unter <strong>Dateien</strong> eine oder mehrere Dateien aus oder ziehe sie ins grüne Feld. Prüfe die Auswahl und entferne bei Bedarf einzelne Dateien vor dem Speichern.</p>
+      <p>Mit <strong>Speichern</strong> werden die Dateien im gemeinsamen SharePoint-Ordner für Berichte abgelegt und mit der Aufgabe verknüpft. Es gelten die Zugriffsrechte dieses Ordners. Bestätige bei Bedarf die Microsoft-Abfrage. Öffne die Aufgabe erneut und klicke auf einen Dateinamen, um die Datei anzusehen.</p>
+      <p>Bei einem Fehler das Formular offen lassen und erneut speichern. Bereits hochgeladene Dateien bleiben auch dann in SharePoint, wenn du die Verknüpfung abbrichst.</p>
+      <figure><img src="./hilfe/dateien.webp" loading="lazy" alt="Zwei PDF-Dateien vor dem Speichern mit der Option Entfernen"></figure>
+      <h3>Bemerkungen formatieren</h3>
       <ol>
         <li>Öffne eine Aufgabe und schreibe im Feld <strong>Bemerkung</strong> den aktuellen Stand, offene Punkte oder eine Entscheidung.</li>
         <li>Markiere den gewünschten Text und klicke auf <strong>Fett</strong> oder <strong>Kursiv</strong>. Über <strong>Textgrösse</strong> stellst du die Grösse des markierten Abschnitts ein.</li>
@@ -110,6 +115,14 @@
 <div class="form-grid"><label>Status<select name="status"><option value="0">Offen</option><option value="50">In Arbeit</option><option value="100">Erledigt</option></select></label><label>Aufgabenfarbe<select name="colour"></select></label></div>
 <label>Bucket<select name="bucketId" id="taskBucket"></select></label>
 <fieldset><legend>Zuständig</legend><label class="check"><input name="simon" type="checkbox"> Simon</label><label class="check"><input name="fitim" type="checkbox"> Fitim</label></fieldset>
+<section id="files" aria-labelledby="fileLabel">
+  <span id="fileLabel" class="field-label">Dateien</span>
+  <div id="fileZone"><input type="file" id="filePicker" multiple hidden>
+    <button type="button" id="pickFiles">＋ Dateien auswählen</button><small>oder hierher ziehen</small>
+  </div>
+  <small>Beim Speichern in den gemeinsamen SharePoint-Ordner · bis 50 MB pro Datei · max. 15 Anhänge</small>
+  <ul id="fileList"></ul><div id="fileStatus" role="status"></div>
+</section>
 <div class="remark-field">
   <span class="field-label" id="remarkLabel">Bemerkung</span>
   <fieldset id="remarkTools" class="remark-toolbar" aria-label="Bemerkung formatieren">

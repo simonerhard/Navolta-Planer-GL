@@ -1,3 +1,4 @@
+import {resetFiles,loadFiles,hasFiles,saveFiles} from './attachments.js';
 import { makeReport } from './report.js';
 import { fetchPlanner, wait } from './connection.js?v=1';
 import { colours, taskColours as palette, presets, nameKey, bucketColour, bucketFromGraph, plannerBucketName, selectableBuckets } from './buckets.js';
@@ -207,6 +208,7 @@ function renderBoard(list) {
       meta.append(el('span',ownerLabel(task)));
       const bucket = byBucket ? null : buckets.find(item => item.id === task.bucketId);
       if (bucket) meta.append(bucketChip(bucket));
+      if (task.raw?.referenceCount) meta.append(el('span','📎 '+task.raw.referenceCount));
       if (task.raw?.hasDescription || task.remark) meta.append(el('span','Bemerkung'));
       if(task.startTime) meta.append(el('span','Start '+dateLabel(task.start,task.startTime)));
       if(task.due) meta.append(el('span','Fällig '+dateLabel(task.due,task.dueTime),isLate(task)?'late':''));
@@ -451,6 +453,7 @@ async function loadRemark(task) {
     const details = await graph(taskPath(task.id)+'/details');
     if (version !== remarkRequest) return;
     remarkDetails = details;
+    loadFiles(details.references);
     displayRemark(details.description || '');
   } catch (error) {
     if (version === remarkRequest) remarkStatus(error.temporary
@@ -459,6 +462,8 @@ async function loadRemark(task) {
 }
 function openEditor(task,slot) {
   if (saving) return;
+  resetFiles();
+  $('files').hidden=demo;
   editTask=task;
   remarkConflict = false;
   remarkInitial = '';
@@ -474,15 +479,18 @@ function openEditor(task,slot) {
   $('editor').showModal();
   loadRemark(task);
 }
-async function graph(path, options={}, scopes=['Tasks.ReadWrite']) {
-  const url=new URL(path.startsWith('https://')?path:graphBase+path);
-  if(url.origin!=='https://graph.microsoft.com') throw new Error('Ungültiger Microsoft-Link.');
-  const token=await msal.acquireTokenSilent({account,scopes}).catch(error=>{
+async function requestToken(scopes){
+  return msal.acquireTokenSilent({account,scopes}).catch(error=>{
     if(scopes.includes('Files.ReadWrite.All')&&error instanceof window.msal.InteractionRequiredAuthError) {
       return msal.acquireTokenPopup({account,scopes});
     }
     throw error;
   });
+}
+async function graph(path, options={}, scopes=['Tasks.ReadWrite']) {
+  const url=new URL(path.startsWith('https://')?path:graphBase+path);
+  if(url.origin!=='https://graph.microsoft.com') throw new Error('Ungültiger Microsoft-Link.');
+  const token=await requestToken(scopes);
   const send=auth=>fetchPlanner(url,{...options,headers:{Authorization:'Bearer '+auth.accessToken,...options.headers}});
   let response=await send(token);
   if(response.status===401&&!options.method) {
@@ -1238,9 +1246,9 @@ function wire() {
   };
   for(const dialog of document.querySelectorAll('dialog')) {
     dialog.addEventListener('close',applyAppUpdate);
-    dialog.addEventListener('cancel',event=>{if(saving) event.preventDefault();});
+    dialog.addEventListener('cancel',event=>{if(saving||dialog.querySelector('form[inert]')) event.preventDefault();});
   }
-  $('editor').addEventListener('close',()=>{remarkRequest++;resetRemarkSelection();});
+  $('editor').addEventListener('close',()=>{remarkRequest++;resetRemarkSelection();resetFiles();});
   resetRemarkSelection = wireRemark($('remark'),$('remarkTools'),$('remarkSize'),()=>{
     remarkStatus(readRemark($('remark')).length > remarkLimit ? 'Kürze die Bemerkung. Inklusive Formatierung sind höchstens 4000 Zeichen möglich.' : '');
   });
@@ -1347,6 +1355,13 @@ function wire() {
     try {
       const remark = $('remark').isContentEditable ? readRemark($('remark')) : remarkInitial;
       if (remark.length > remarkLimit && remark !== remarkInitial) throw new Error('Kürze die Bemerkung auf höchstens 4000 Zeichen inklusive Formatierung.');
+      $('taskForm').inert=true;
+      if(hasFiles()){
+        if(!config.driveId||!config.folderId) throw new Error('Der SharePoint-Ordner ist nicht eingerichtet.');
+        button.textContent='Zugriff prüfen …';
+        await requestToken(['Files.ReadWrite.All']).catch(()=>{throw new Error('Bitte Microsoft-Zugriff auf SharePoint bestätigen und Pop-ups erlauben. Danach erneut speichern.');});
+      }
+      button.textContent='Speichern …';
       const outcome = await persist(task,editTask,remark === remarkInitial ? null : {text:remark,details:remarkDetails});
       if (outcome.remarkError) {
         editTask = outcome.task;
@@ -1361,12 +1376,31 @@ function wire() {
         $('formError').hidden=false;
         return;
       }
+      if(hasFiles()){
+        editTask=outcome.task;
+        fillBucketSelect(editTask.bucketId);
+        if(remark!==remarkInitial){
+          remarkInitial=remark;
+          remarkDetails={...remarkDetails,description:remark};
+        }
+        button.textContent='Dateien hochladen …';
+        try{
+          await saveFiles(config,taskPath(editTask.id)+'/details',graph,writeTask);
+          planRevision('POST').catch(()=>{});
+          refreshPlanner().catch(()=>{});
+        }catch(error){
+          $('fileStatus').textContent='Upload oder Verknüpfung ausstehend.';
+          $('formError').textContent='Aufgabe gespeichert. Anhänge noch offen. '+error.message+' Bitte erneut speichern.';
+          $('formError').hidden=false;
+          return;
+        }
+      }
       $('editor').close();
     }
     catch(error) {
       $('formError').textContent=error.status===412?'Die Aufgabe wurde inzwischen geändert. Schliesse das Formular und öffne sie erneut.':error.message;
       $('formError').hidden=false;
-    } finally {button.disabled=false;applyAppUpdate();}
+    } finally {$('taskForm').inert=false;button.textContent='Speichern';button.disabled=false;applyAppUpdate();}
   };
   $('download').onclick=()=>runBusy($('download'),async()=>{
     const url=URL.createObjectURL(await pdf());

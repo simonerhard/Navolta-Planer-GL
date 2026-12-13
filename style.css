@@ -163,3 +163,14 @@ main{max-width:1360px;padding:2rem 1.4rem 4rem;margin:auto}.hero{display:flex;ju
   #board[data-group="bucket"] { grid-auto-columns:minmax(15rem, 88%) }
   .guide-card { padding:.85rem; scroll-margin-top:8rem }
 }
+#files{min-width:0;display:grid;gap:6px}
+#files[hidden],#filePicker{display:none}
+#fileZone{border:1px dashed #78ae9a;border-radius:10px;padding:10px;background:#f4faf7;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#fileZone.over{background:#d6f4e8}
+#fileZone button,#fileList button{padding:6px 10px;color:#165c47;font-size:14px}
+#fileZone small,#files small{color:#456557;font-size:13px}
+#fileList{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#fileList li{display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere;font-size:14px;padding:5px 0;border-bottom:1px solid #dbe8e3}
+#fileList a{color:#116449;text-decoration:underline}
+#files :empty:not(input){display:none}
+#fileStatus{font-size:14px;overflow-wrap:anywhere}

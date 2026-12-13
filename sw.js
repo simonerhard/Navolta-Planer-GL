@@ -1,11 +1,11 @@
-const VERSION=1;
+const VERSION=2;
 const CACHE_PREFIX='navolta-planer-gl-shell-v';
 const CACHE=CACHE_PREFIX+VERSION;
 const SCOPE=self.registration.scope;
-const SHELL=['./','./style.css?v=1','./config.js?v=1','./app.js?v=1','./connection.js?v=1','./buckets.js','./remarks.js',
+const SHELL=['./','./style.css?v=2','./config.js?v=1','./app.js?v=2','./connection.js?v=1','./buckets.js','./remarks.js','./attachments.js',
   './schedule.js','./report.js','./logo.png','./report-logo.jpg','./icon-192.png','./icon-512.png',
   './manifest.webmanifest?v=1','./vendor/msal-browser.min.js','./hilfe/anmeldung.webp','./hilfe/aufgaben.webp',
-  './hilfe/bemerkung.webp','./hilfe/buckets.webp','./hilfe/gantt.webp'];
+  './hilfe/dateien.webp','./hilfe/bemerkung.webp','./hilfe/buckets.webp','./hilfe/gantt.webp'];
 const CACHE_URLS=new Set(SHELL.map(file=>new URL(file,SCOPE).href));
 const DB_NAME='navolta-planer-gl-meldungen';
 const KEEP_DAYS=30;
