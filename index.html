@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173f35"><meta name="description" content="Gemeinsamer Aufgabenplan der Navolta Geschäftsleitung">
+<meta name="navolta-release" content="1">
+<title>Navolta Planer GL</title><link rel="manifest" href="./manifest.webmanifest?v=1"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css?v=1">
+<script src="./config.js?v=1" defer></script><script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+<header class="top"><div class="brand">
+  <button id="noticeButton" class="brand-notices" type="button" aria-label="Meldungen öffnen" title="Meldungen öffnen" aria-haspopup="dialog">
+    <img src="./icon-192.png" alt=""><span id="noticeBadge" class="app-count" aria-hidden="true" hidden></span>
+  </button>
+  <strong>Navolta Planer GL</strong>
+</div><nav aria-label="Ansichten"><button data-tab="board" aria-current="page">Aufgaben</button><button data-tab="gantt">Gantt</button><button data-tab="report">Bericht</button><button data-tab="guide">Anleitung</button></nav><div class="top-actions"><button id="quickSignIn" hidden>Microsoft-Anmeldung</button><button id="settings" class="quiet" aria-label="Einstellungen">Einstellungen</button></div></header>
+<main>
+<section class="hero"><div><p class="eyebrow">Geschäftsleitung</p><h1 id="heading">Aufgabenübersicht</h1><p id="mode" class="mode">Microsoft Planner · Anmeldung erforderlich</p></div><div class="hero-end"><img src="./logo.png" alt="Navolta AG"><div id="taskActions" class="actions"><button id="manageBuckets" type="button">Buckets</button><button id="new" class="primary" type="button">＋ Aufgabe</button></div></div></section>
+<p id="notice" role="status" hidden></p>
+<p id="connectionIssue" role="status" hidden></p>
+<section class="metrics" id="metrics" aria-label="Kennzahlen"></section>
+<div id="taskFilters" class="toolbar"><label class="search"><span>Suche</span><input type="search" id="search" placeholder="Aufgabe suchen"></label><label>Zuständig<select id="owner"><option value="">Alle</option><option value="simon">Simon</option><option value="fitim">Fitim</option><option value="none">Nicht zugeteilt</option></select></label><label>Bucket<select id="bucketFilter"><option value="">Alle</option></select></label><label>Farbe<select id="colour"><option value="">Alle</option></select></label><label id="groupControl">Gruppieren nach<select id="group"><option value="status">Status</option><option value="bucket">Bucket</option></select></label><button id="refresh" class="quiet" hidden>Synchronisieren</button></div>
+<section id="board"></section>
+<section id="gantt" hidden>
+<div class="section-head"><h2>Zeitplan</h2><div class="actions"><button id="prev" aria-label="Vorheriger Zeitraum">‹</button><button id="today">Heute</button><button id="next" aria-label="Nächster Zeitraum">›</button><label><span class="sr">Zeitraum</span><select id="scale"><option value="day">Tag</option><option value="week">Woche</option><option value="month" selected>Monat</option><option value="quarter">Quartal</option></select></label></div></div>
+<p id="range"></p><div id="timeline" class="timeline"></div><p id="undated"></p>
+</section>
+<section id="report" hidden>
+<div class="section-head"><h2>Statusbericht</h2><div class="actions"><button id="archive" hidden>PDF in SharePoint ablegen</button><button id="download" class="primary">PDF herunterladen</button></div></div>
+<div id="reportBody"></div>
+</section>
+<section id="guide" class="guide" hidden aria-label="Anleitung Navolta Planer GL">
+  <nav class="guide-index" aria-label="Anleitungsthemen">
+    <a href="#anleitung-start">Installation und Anmeldung</a><a href="#anleitung-aufgaben">Aufgaben</a>
+    <a href="#anleitung-bemerkung">Bemerkungen</a><a href="#anleitung-buckets">Buckets und Farben</a><a href="#anleitung-berichte">Gantt und Berichte</a>
+  </nav>
+  <article id="anleitung-start" class="guide-card">
+    <div>
+      <h2>1. Auf dem PC installieren und anmelden</h2>
+      <ol>
+        <li>Öffne die Seite <strong>Navolta Planer GL</strong> in einem normalen Microsoft-Edge-Tab.</li>
+        <li>Wähle <strong>App installieren</strong> oder das kleine Installationssymbol rechts in der Adressleiste. Bestätige <strong>Installieren</strong>.</li>
+        <li>Wähle <strong>An Taskleiste anheften</strong>, danach <strong>Zulassen</strong> und bestätige gegebenenfalls die Windows-Abfrage mit <strong>Ja</strong>. Unter <code>edge://apps</code> findest du <strong>Navolta Planer GL</strong> mit dem grünen Symbol.</li>
+        <li>Öffne den Planer über dieses Symbol. Eine vorhandene Microsoft-Sitzung wird beim Start übernommen. Wenn ein Anmeldefenster erscheint, wähle dein freigegebenes Navolta-Konto und bestätige die Microsoft-Anmeldung.</li>
+      </ol>
+      <button id="guideInstall" type="button" class="primary">App installieren</button>
+      <p id="guideInstallHint" class="muted" role="status"></p>
+    </div>
+    <figure><img src="./hilfe/anmeldung.webp" loading="lazy" alt="Grünes Planer-Symbol und Microsoft-Anmeldung im Kopf der App"><figcaption>Der grüne Planer und die Microsoft-Anmeldung.</figcaption></figure>
+  </article>
+  <article id="anleitung-aufgaben" class="guide-card">
+    <div>
+      <h2>2. Aufgaben erstellen und zuweisen</h2>
+      <ol>
+        <li>Wähle unter <strong>Aufgaben</strong> die Schaltfläche <strong>＋ Aufgabe</strong>. Beschreibe das erwartete Ergebnis im Aufgabentitel.</li>
+        <li>Wähle den passenden <strong>Bucket</strong> und unter <strong>Zuständig</strong> Simon, Fitim oder beide.</li>
+        <li>Setze bei Bedarf Startdatum, Fälligkeit und Uhrzeiten. Die Uhrzeiten gelten in Schweizer Zeit. Wähle Status und Aufgabenfarbe und speichere.</li>
+        <li>Öffne eine bestehende Karte, um sie zu bearbeiten. Das Häkchen schliesst die Aufgabe ab. Mit den Filtern kannst du die Anzeige auf eine Person, einen Bucket oder eine Farbe begrenzen.</li>
+      </ol>
+    </div>
+    <figure><img src="./hilfe/aufgaben.webp" loading="lazy" alt="Aufgabenübersicht mit den Spalten Offen, In Arbeit und Erledigt sowie Bucket- und Farbfilter"><figcaption>Aufgabenübersicht mit Beispieldaten.</figcaption></figure>
+  </article>
+  <article id="anleitung-bemerkung" class="guide-card">
+    <div>
+      <h2>3. Bemerkungen formatieren</h2>
+      <ol>
+        <li>Öffne eine Aufgabe und schreibe im Feld <strong>Bemerkung</strong> den aktuellen Stand, offene Punkte oder eine Entscheidung.</li>
+        <li>Markiere den gewünschten Text und klicke auf <strong>Fett</strong> oder <strong>Kursiv</strong>. Über <strong>Textgrösse</strong> stellst du die Grösse des markierten Abschnitts ein.</li>
+        <li>Wähle <strong>Aufzählung</strong>, um Stichpunkte zu erstellen. Mit der Eingabetaste beginnt der nächste Punkt. Drücke bei einem leeren Punkt nochmals die Eingabetaste, um die Liste zu verlassen.</li>
+        <li>Wähle <strong>Speichern</strong>. Beim nächsten Öffnen im Navolta Planer siehst du die Bemerkung mit ihrer Formatierung.</li>
+      </ol>
+    </div>
+    <figure><img src="./hilfe/bemerkung.webp" loading="lazy" alt="Aufgabenformular mit Formatleiste und einer beispielhaften Bemerkung mit fett gesetztem Text, Kursivschrift und Aufzählung"><figcaption>Formatierte Bemerkung in einer Beispielaufgabe.</figcaption></figure>
+  </article>
+  <article id="anleitung-buckets" class="guide-card">
+    <div>
+      <h2>4. Buckets nutzen und erstellen</h2>
+      <ol>
+        <li>Wähle im Aufgabenformular unter <strong>Bucket</strong> eine Vorgabe oder einen vorhandenen Bucket. Eine Vorgabe wird beim ersten Speichern einer Aufgabe im gemeinsamen Plan angelegt.</li>
+        <li>Für einen eigenen Bereich öffne <strong>Buckets</strong>, gib einen Namen ein, wähle eine Farbe und klicke auf <strong>Bucket erstellen</strong>. Den Bereich kannst du anschliessend im Aufgabenformular auswählen.</li>
+        <li>Ändere die Farbe eines bestehenden Buckets unter <strong>Buckets</strong>. Unter <strong>Gruppieren nach → Bucket</strong> erscheint die Aufgabenübersicht nach Themen. Der Filter <strong>Bucket</strong> zeigt nur den gewählten Bereich.</li>
+      </ol>
+    </div>
+    <figure><img src="./hilfe/buckets.webp" loading="lazy" alt="Dialog für Buckets mit einem Namensfeld, Farbauswahl und vorhandenen Bereichen"><figcaption>Bucket-Verwaltung mit Farbauswahl.</figcaption></figure>
+    <div class="guide-wide guide-tables">
+      <div><h3>Vorgegebene Buckets</h3><table><thead><tr><th>Bucket</th><th>Inhalt</th></tr></thead><tbody id="guideBuckets"></tbody></table></div>
+      <div><h3>Bedeutung der Farben</h3><table><thead><tr><th>Farbe</th><th>Bedeutung</th></tr></thead><tbody id="guideColours"></tbody></table></div>
+    </div>
+  </article>
+  <article id="anleitung-berichte" class="guide-card">
+    <div>
+      <h2>5. Gantt und Bericht verwenden</h2>
+      <ol>
+        <li>Öffne <strong>Gantt</strong> und wähle Tag, Woche, Monat oder Quartal. In der Tagesansicht kannst du mit einem Klick auf eine Stunde eine neue Aufgabe für dieses Zeitfenster anlegen.</li>
+        <li>Klicke auf den Balken einer Aufgabe, um ihre Termine oder Zuständigkeit zu bearbeiten. Die rote Linie zeigt den aktuellen Zeitpunkt beziehungsweise den heutigen Tag.</li>
+        <li>Öffne <strong>Bericht</strong>, um den aktuell gefilterten Stand als PDF herunterzuladen. Für den vollständigen Bericht stellst du die Filter auf <strong>Alle</strong> und leerst die Suche.</li>
+        <li>Über <strong>PDF in SharePoint ablegen</strong> speicherst du den Bericht im freigegebenen Projektordner, sofern dein Microsoft-Konto dort Schreibrechte hat.</li>
+      </ol>
+    </div>
+    <figure><img src="./hilfe/gantt.webp" loading="lazy" alt="Gantt-Ansicht mit Schweizer Zeit, Aufgaben und farbigen Terminbalken"><figcaption>Zeitplan für Beispielaufgaben.</figcaption></figure>
+  </article>
+</section>
+</main>
+<dialog id="editor"><form id="taskForm"><div class="section-head"><h2 id="editTitle">Aufgabe</h2><button class="quiet cancel" type="button" aria-label="Schliessen">✕</button></div>
+<label>Aufgabe<input name="title" required maxlength="250"></label>
+<fieldset class="schedule-fields"><legend>Termin · Schweizer Zeit</legend>
+  <label>Startdatum<input type="date" name="start"></label><label>Startzeit<input type="time" name="startTime"></label>
+  <label>Fälligkeitsdatum<input type="date" name="due"></label><label>Fällig um<input type="time" name="dueTime"></label>
+</fieldset>
+<div class="form-grid"><label>Status<select name="status"><option value="0">Offen</option><option value="50">In Arbeit</option><option value="100">Erledigt</option></select></label><label>Aufgabenfarbe<select name="colour"></select></label></div>
+<label>Bucket<select name="bucketId" id="taskBucket"></select></label>
+<fieldset><legend>Zuständig</legend><label class="check"><input name="simon" type="checkbox"> Simon</label><label class="check"><input name="fitim" type="checkbox"> Fitim</label></fieldset>
+<div class="remark-field">
+  <span class="field-label" id="remarkLabel">Bemerkung</span>
+  <fieldset id="remarkTools" class="remark-toolbar" aria-label="Bemerkung formatieren">
+    <button type="button" data-format="bold"><strong>Fett</strong></button>
+    <button type="button" data-format="italic"><em>Kursiv</em></button>
+    <button type="button" data-format="insertUnorderedList">• Aufzählung</button>
+    <select id="remarkSize" aria-label="Textgrösse"><option value="">Textgrösse</option><option value="2">Klein</option><option value="3">Normal</option><option value="4">Gross</option><option value="5">Sehr gross</option></select>
+  </fieldset>
+  <div id="remark" class="remark" contenteditable="false" role="textbox" aria-multiline="true" aria-labelledby="remarkLabel" aria-describedby="remarkState" data-placeholder="Aktueller Stand, offene Punkte oder Entscheide"></div>
+  <p id="remarkState" class="muted" role="status" hidden></p>
+  <button id="reloadRemark" type="button" hidden>Aktuelle Bemerkung laden</button>
+</div>
+<p id="formError" role="alert" hidden></p><div class="actions form-actions"><button class="cancel" type="button">Abbrechen</button><button class="primary" type="submit">Speichern</button></div>
+</form></dialog>
+<dialog id="bucketManager" aria-labelledby="bucketHeading">
+<div class="section-head"><h2 id="bucketHeading">Buckets</h2><button class="quiet cancel" type="button" aria-label="Schliessen">✕</button></div>
+<form id="bucketForm">
+  <div class="form-grid"><label>Name<input name="name" required maxlength="252" placeholder="z. B. Monatsabschluss"></label><label>Bucket-Farbe<select name="colour" id="newBucketColour"></select></label></div>
+  <button class="primary" type="submit">Bucket erstellen</button>
+</form>
+<p id="bucketMessage" role="status" hidden></p>
+<h3 class="bucket-subheading">Vorhandene Buckets</h3>
+<ul id="savedBuckets" class="bucket-list"></ul>
+<p id="noBuckets" class="muted" hidden>Beim ersten Speichern einer Aufgabe in einer Vorgabe wird der Bucket hier angezeigt.</p>
+</dialog>
+<dialog id="preferences"><div class="section-head"><h2>Einstellungen</h2><button class="quiet cancel" aria-label="Schliessen">✕</button></div>
+<div class="settings-stack"><p id="account"></p><button id="signin" class="primary" hidden>Mit Microsoft anmelden</button><button id="signout" hidden>Abmelden</button><label class="check"><input type="checkbox" role="switch" id="push" disabled> Abschluss-Push auf diesem Gerät</label><p id="pushNote" role="status"></p><button id="pushTest" type="button" hidden>Testmeldung senden</button>
+<button id="install" type="button">App installieren</button><p id="installHint" class="muted"></p>
+<a id="plannerLink" hidden target="_blank" rel="noopener">Microsoft Planner öffnen</a><a id="folderLink" hidden target="_blank" rel="noopener">SharePoint-Ordner öffnen</a></div>
+</dialog>
+<dialog id="notificationCenter" aria-labelledby="notificationHeading">
+<div class="section-head"><h2 id="notificationHeading">Meldungen</h2><button class="quiet cancel" type="button" aria-label="Schliessen">✕</button></div>
+<div class="settings-stack">
+  <p id="notificationEmpty" class="muted">Keine ungelesenen Meldungen.</p>
+  <ul id="notificationList" class="notification-list" hidden></ul>
+  <button id="notificationRead" type="button" hidden>Als gelesen markieren</button>
+</div>
+</dialog>
+</body></html>
